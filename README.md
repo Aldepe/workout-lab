@@ -42,6 +42,7 @@ Resumen del [ADR-0022](https://github.com/Aldepe/workout-api/blob/main/docs/deci
 - **Un usuario efímero por ejecución.** Antes de cada escenario se registra un usuario `lab-…@lab.example.com`. Así cada ejecución empieza con la ventana del rate limit y la base de datos limpias, y los resultados se pueden reproducir. Cuesta 2 peticiones del límite de autenticación (10/min por IP en modo lab), así que caben unas 5 ejecuciones por minuto. Si se supera, el lab lo explica en pantalla.
 - **Las respuestas perdidas se simulan en el cliente.** El servidor recibe y procesa cada intento, y el lab descarta la respuesta como si se hubiera perdido por el camino. Es el caso real que importa: "el servidor lo guardó, pero el móvil nunca se enteró".
 - **Cliente HTTP propio.** No usa el de `workout-web`: aquí no hay renovación de token ni reintentos automáticos, porque los reintentos son justo lo que el lab quiere controlar y medir.
+- **Mismo sistema visual que `workout-web`.** `lib/ui/theme.dart` y `lib/ui/adaptive_shell.dart` son copias idénticas. Los colores de estado se apoyan en la paleta: el azul claro significa "servido desde lo guardado", tanto un HIT de caché como un replay idempotente ([ADR-0023](https://github.com/Aldepe/workout-api/blob/main/docs/decisions/0023-sistema-visual-de-los-clientes.md)).
 
 ## Límites conocidos
 
