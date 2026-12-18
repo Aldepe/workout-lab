@@ -37,6 +37,8 @@ Cada escenario muestra el p50, el p95 y el máximo de latencia, el recuento por 
 
 ## Decisiones propias del lab
 
+Resumen del [ADR-0022](https://github.com/Aldepe/workout-api/blob/main/docs/decisions/0022-diseno-de-workout-lab.md):
+
 - **Un usuario efímero por ejecución.** Antes de cada escenario se registra un usuario `lab-…@lab.example.com`. Así cada ejecución empieza con la ventana del rate limit y la base de datos limpias, y los resultados se pueden reproducir. Cuesta 2 peticiones del límite de autenticación (10/min por IP en modo lab), así que caben unas 5 ejecuciones por minuto. Si se supera, el lab lo explica en pantalla.
 - **Las respuestas perdidas se simulan en el cliente.** El servidor recibe y procesa cada intento, y el lab descarta la respuesta como si se hubiera perdido por el camino. Es el caso real que importa: "el servidor lo guardó, pero el móvil nunca se enteró".
 - **Cliente HTTP propio.** No usa el de `workout-web`: aquí no hay renovación de token ni reintentos automáticos, porque los reintentos son justo lo que el lab quiere controlar y medir.
