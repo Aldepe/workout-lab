@@ -43,6 +43,7 @@ Resumen del [ADR-0022](https://github.com/Aldepe/workout-api/blob/main/docs/deci
 - **Las respuestas perdidas se simulan en el cliente.** El servidor recibe y procesa cada intento, y el lab descarta la respuesta como si se hubiera perdido por el camino. Es el caso real que importa: "el servidor lo guardó, pero el móvil nunca se enteró".
 - **Cliente HTTP propio.** No usa el de `workout-web`: aquí no hay renovación de token ni reintentos automáticos, porque los reintentos son justo lo que el lab quiere controlar y medir.
 - **Mismo sistema visual que `workout-web`.** `lib/ui/theme.dart` y `lib/ui/adaptive_shell.dart` son copias idénticas. Los colores de estado se apoyan en la paleta: el azul claro significa "servido desde lo guardado", tanto un HIT de caché como un replay idempotente ([ADR-0023](https://github.com/Aldepe/workout-api/blob/main/docs/decisions/0023-sistema-visual-de-los-clientes.md)).
+- **Resultados con vida.** Cada petición aparece con un pequeño rebote al llegar su respuesta, y el veredicto y las métricas cuentan hasta su valor. Usa la misma curva y los mismos iconos Lucide que la web ([ADR-0024](https://github.com/Aldepe/workout-api/blob/main/docs/decisions/0024-movimiento-e-iconografia.md)).
 
 ## Límites conocidos
 
