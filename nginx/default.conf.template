@@ -1,0 +1,39 @@
+# ADR-0017: one origin for the browser. nginx serves the Flutter app and proxies
+# /api/ to workout-api, so there is no CORS and no preflight per request.
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Docker's embedded DNS: resolve the upstream at request time, so nginx starts
+    # even if the API container is not up yet.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $api_upstream ${API_UPSTREAM};
+
+    location /api/ {
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        # The API trusts exactly one proxy hop (TRUSTED_PROXY_COUNT=1, ADR-0013):
+        # this is the hop it reads to know the real client IP.
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location /health/ {
+        proxy_pass $api_upstream;
+        proxy_set_header Host $http_host;
+    }
+
+    # Flutter Web does not hash file names (main.dart.js is always main.dart.js), so
+    # nothing gets a max-age: the browser revalidates every file with its ETag and
+    # gets a body-less 304 when it has not changed (troubleshooting #13).
+    location / {
+        etag on;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri $uri/ /index.html;
+    }
+}

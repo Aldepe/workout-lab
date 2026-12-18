@@ -1,0 +1,15 @@
+# Start workout-api first, in lab mode (ADR-0019):
+#   docker compose -f docker-compose.yml -f docker-compose.lab.yml up -d
+services:
+  lab:
+    build: .
+    ports:
+      - "8081:80"
+    environment:
+      API_UPSTREAM: http://api:8000
+    networks:
+      - workout-net
+
+networks:
+  workout-net:
+    external: true
