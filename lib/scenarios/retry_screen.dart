@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/lab_api.dart';
@@ -129,7 +130,7 @@ class _Attempt extends StatelessWidget {
         ),
         subtitle: Text('${probe.latencyMs} ms en t=${probe.startMs} ms'),
         trailing: Chip(
-          avatar: Icon(lost ? Icons.wifi_off : Icons.check, size: 18),
+          avatar: Icon(lost ? LucideIcons.wifiOff : LucideIcons.check, size: 18),
           label: Text(lost ? 'respuesta perdida' : 'respuesta recibida'),
           backgroundColor: lost ? theme.colorScheme.errorContainer : null,
         ),
@@ -152,7 +153,7 @@ class _Wait extends StatelessWidget {
         children: [
           Container(width: 2, height: 40, color: Theme.of(context).colorScheme.outline),
           const SizedBox(width: 16),
-          Icon(Icons.hourglass_bottom, size: 16, color: Theme.of(context).colorScheme.outline),
+          Icon(LucideIcons.hourglass, size: 16, color: Theme.of(context).colorScheme.outline),
           const SizedBox(width: 6),
           Text('${pending ? 'esperando' : 'espera'} ${duration.inMilliseconds} ms (backoff)'),
         ],

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/lab_api.dart';
 import '../core/metrics.dart';
 import '../core/scenario.dart';
+import 'motion.dart';
 import 'theme.dart';
 
 /// Status colors on top of the shared palette (ADR-0023): blue keeps meaning
@@ -71,7 +73,7 @@ class ScenarioPage extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: Chip(
-            avatar: const Icon(Icons.verified_outlined, size: 18),
+            avatar: const Icon(LucideIcons.badgeCheck, size: 18),
             label: Text('Demuestra: $proves'),
           ),
         ),
@@ -85,15 +87,17 @@ class ScenarioPage extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ...controls,
-                FilledButton.icon(
-                  onPressed: state.running ? null : onRun,
-                  icon: state.running
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.play_arrow),
-                  label: Text(state.running ? 'Ejecutando…' : 'Ejecutar'),
+                Pressable(
+                  child: FilledButton.icon(
+                    onPressed: state.running ? null : onRun,
+                    icon: state.running
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(LucideIcons.play),
+                    label: Text(state.running ? 'Ejecutando…' : 'Ejecutar'),
+                  ),
                 ),
               ],
             ),
@@ -123,7 +127,8 @@ class ScenarioPage extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 24),
-        if (state.hasRun) results,
+        // Keyed by run (each run has its own user) so every run rises in again.
+        if (state.hasRun) Rise(key: ValueKey(state.user), child: results),
       ],
     );
   }
@@ -287,13 +292,13 @@ class Verdict extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(good ? Icons.check_circle : Icons.error, color: color, size: 40),
+          Icon(good ? LucideIcons.circleCheck : LucideIcons.circleAlert, color: color, size: 40),
           const SizedBox(width: 16),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label, style: theme.textTheme.labelLarge),
-              Text(value, style: theme.textTheme.displaySmall?.copyWith(color: color)),
+              CountUpText(value, style: theme.textTheme.displaySmall?.copyWith(color: color)),
               if (caption != null) Text(caption!, style: theme.textTheme.bodySmall),
             ],
           ),
@@ -340,30 +345,34 @@ class _ProbeSquare extends StatelessWidget {
           ].join('\n');
     return Tooltip(
       message: tooltip,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        width: 64,
-        height: 52,
-        decoration: BoxDecoration(
-          color: p == null ? LabColors.pending : statusColor(p),
-          borderRadius: BorderRadius.circular(10),
+      // Re-keyed when the response arrives, so each result pops in (ADR-0024).
+      child: PopIn(
+        key: ValueKey(p != null),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          width: 64,
+          height: 52,
+          decoration: BoxDecoration(
+            color: p == null ? LabColors.pending : statusColor(p),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: p == null
+              ? const SizedBox.shrink()
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      statusText(p),
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+                    ),
+                    Text(
+                      '${p.latencyMs} ms',
+                      style: const TextStyle(fontSize: 11, color: Colors.black87),
+                    ),
+                  ],
+                ),
         ),
-        alignment: Alignment.center,
-        child: p == null
-            ? const SizedBox.shrink()
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    statusText(p),
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
-                  ),
-                  Text(
-                    '${p.latencyMs} ms',
-                    style: const TextStyle(fontSize: 11, color: Colors.black87),
-                  ),
-                ],
-              ),
       ),
     );
   }

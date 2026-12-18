@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/lab_api.dart';
 import '../core/metrics.dart';
+import '../ui/motion.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'controllers.dart';
@@ -135,6 +136,8 @@ class _LatencyChart extends StatelessWidget {
     final theme = Theme.of(context);
     final maxLatency = probes.map((p) => p.latencyMs).reduce((a, b) => a > b ? a : b);
     return BarChart(
+      duration: Motion.base,
+      curve: Motion.rise,
       BarChartData(
         maxY: maxLatency * 1.2 + 1,
         borderData: FlBorderData(show: false),
