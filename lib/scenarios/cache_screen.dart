@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/lab_api.dart';
 import '../core/metrics.dart';
+import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'controllers.dart';
 
@@ -137,9 +138,13 @@ class _LatencyChart extends StatelessWidget {
       BarChartData(
         maxY: maxLatency * 1.2 + 1,
         borderData: FlBorderData(show: false),
-        gridData: const FlGridData(drawVerticalLine: false),
+        gridData: FlGridData(
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (_) => const FlLine(color: Tokens.surfaceHigh, strokeWidth: 1),
+        ),
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
+            getTooltipColor: (_) => Tokens.surfaceHighest,
             getTooltipItem: (group, _, rod, _) {
               final p = probes[group.x];
               return BarTooltipItem(
@@ -154,7 +159,15 @@ class _LatencyChart extends StatelessWidget {
           rightTitles: const AxisTitles(),
           leftTitles: AxisTitles(
             axisNameWidget: const Text('ms'),
-            sideTitles: const SideTitles(showTitles: true, reservedSize: 44),
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 44,
+              // Skip the off-grid label at the top (maxY has headroom), it overlaps.
+              getTitlesWidget: (value, meta) =>
+                  value == meta.max && value % meta.appliedInterval != 0
+                  ? const SizedBox.shrink()
+                  : SideTitleWidget(meta: meta, child: Text(meta.formattedValue)),
+            ),
           ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
@@ -180,7 +193,7 @@ class _LatencyChart extends StatelessWidget {
                 BarChartRodData(
                   toY: p.latencyMs.toDouble(),
                   width: 26,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                  borderRadius: BorderRadius.circular(13),
                   color: switch (p.cache) {
                     'HIT' => LabColors.hit,
                     'MISS' => LabColors.miss,

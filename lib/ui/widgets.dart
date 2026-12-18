@@ -3,17 +3,20 @@ import 'package:flutter/material.dart';
 import '../core/lab_api.dart';
 import '../core/metrics.dart';
 import '../core/scenario.dart';
+import 'theme.dart';
 
+/// Status colors on top of the shared palette (ADR-0023): blue keeps meaning
+/// "served from storage" (cache HIT, idempotent replay), like the accent.
 abstract final class LabColors {
-  static const ok = Color(0xFF22C55E);
-  static const replay = Color(0xFF38BDF8);
-  static const inFlight = Color(0xFFF59E0B);
-  static const limited = Color(0xFFEF4444);
+  static const ok = Tokens.success;
+  static const replay = Tokens.accentLight;
+  static const inFlight = Tokens.warning;
+  static const limited = Tokens.danger;
   static const other = Color(0xFFA855F7);
-  static const network = Color(0xFF64748B);
-  static const pending = Color(0xFF1E293B);
-  static const hit = Color(0xFF38BDF8);
-  static const miss = Color(0xFFF59E0B);
+  static const network = Tokens.textMuted;
+  static const pending = Tokens.surfaceHigh;
+  static const hit = Tokens.accentLight;
+  static const miss = Tokens.warning;
 }
 
 Color statusColor(Probe p) {
@@ -230,17 +233,25 @@ class MetricTile extends StatelessWidget {
     return Container(
       width: 120,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
-        border: color == null ? null : Border(left: BorderSide(color: color!, width: 4)),
-      ),
+      decoration: BoxDecoration(color: Tokens.surfaceHigh, borderRadius: BorderRadius.circular(14)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: theme.textTheme.labelMedium),
+          Row(
+            children: [
+              if (color != null) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(label, style: theme.textTheme.labelMedium),
+            ],
+          ),
           const SizedBox(height: 2),
-          Text(value, style: theme.textTheme.titleLarge),
+          Text(value, style: theme.textTheme.titleLarge?.copyWith(fontFeatures: Tokens.tabular)),
         ],
       ),
     );
@@ -335,7 +346,7 @@ class _ProbeSquare extends StatelessWidget {
         height: 52,
         decoration: BoxDecoration(
           color: p == null ? LabColors.pending : statusColor(p),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
         ),
         alignment: Alignment.center,
         child: p == null
