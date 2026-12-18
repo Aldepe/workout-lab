@@ -4,6 +4,8 @@ import 'scenarios/burst_screen.dart';
 import 'scenarios/cache_screen.dart';
 import 'scenarios/double_submit_screen.dart';
 import 'scenarios/retry_screen.dart';
+import 'ui/adaptive_shell.dart';
+import 'ui/theme.dart';
 
 class LabApp extends StatelessWidget {
   const LabApp({super.key});
@@ -13,11 +15,7 @@ class LabApp extends StatelessWidget {
     return MaterialApp(
       title: 'workout-lab',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF38BDF8),
-        brightness: Brightness.dark,
-        useMaterial3: true,
-      ),
+      theme: buildTheme(),
       home: const LabShell(),
     );
   }
@@ -33,7 +31,7 @@ class LabShell extends StatefulWidget {
 class _LabShellState extends State<LabShell> {
   int _index = 0;
 
-  static const _destinations = [
+  static const _destinations = <ShellDestination>[
     (icon: Icons.bolt, label: 'Ráfaga'),
     (icon: Icons.content_copy, label: 'Doble envío'),
     (icon: Icons.speed, label: 'Caché'),
@@ -42,41 +40,20 @@ class _LabShellState extends State<LabShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Row(
-        children: [
-          NavigationRail(
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            labelType: NavigationRailLabelType.all,
-            leading: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Column(
-                children: [
-                  Icon(Icons.science_outlined, size: 32),
-                  SizedBox(height: 4),
-                  Text('lab', style: TextStyle(fontWeight: FontWeight.bold)),
-                ],
-              ),
-            ),
-            destinations: [
-              for (final d in _destinations)
-                NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
-            ],
-          ),
-          const VerticalDivider(width: 1),
-          // Only the visible scenario is mounted; results live in their notifiers
-          // and survive tab switches (same pattern as workout-web).
-          Expanded(
-            child: switch (_index) {
-              0 => const BurstScreen(),
-              1 => const DoubleSubmitScreen(),
-              2 => const CacheScreen(),
-              _ => const RetryScreen(),
-            },
-          ),
-        ],
-      ),
+    return AdaptiveShell(
+      brand: Icons.science_outlined,
+      title: 'lab',
+      destinations: _destinations,
+      index: _index,
+      onSelect: (i) => setState(() => _index = i),
+      // Only the visible scenario is mounted; results live in their notifiers
+      // and survive tab switches (same pattern as workout-web).
+      body: switch (_index) {
+        0 => const BurstScreen(),
+        1 => const DoubleSubmitScreen(),
+        2 => const CacheScreen(),
+        _ => const RetryScreen(),
+      },
     );
   }
 }

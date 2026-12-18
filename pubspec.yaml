@@ -86,3 +86,23 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+  # see https://flutter.dev/to/font-from-package
+
+  # Bundled, not fetched at runtime (ADR-0023): no third-party requests, works offline.
+  # Both families are SIL Open Font License 1.1 (assets/fonts/OFL-*.txt).
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/DMSans-Black.ttf
+          weight: 900
+    - family: Albert Sans
+      fonts:
+        - asset: assets/fonts/AlbertSans-Regular.ttf
+        - asset: assets/fonts/AlbertSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/AlbertSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/AlbertSans-Bold.ttf
+          weight: 700
