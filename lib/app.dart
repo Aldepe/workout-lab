@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'scenarios/burst_screen.dart';
 import 'scenarios/cache_screen.dart';
@@ -32,16 +33,16 @@ class _LabShellState extends State<LabShell> {
   int _index = 0;
 
   static const _destinations = <ShellDestination>[
-    (icon: Icons.bolt, label: 'Ráfaga'),
-    (icon: Icons.content_copy, label: 'Doble envío'),
-    (icon: Icons.speed, label: 'Caché'),
-    (icon: Icons.replay, label: 'Reintentos'),
+    (icon: LucideIcons.zap, label: 'Ráfaga'),
+    (icon: LucideIcons.copy, label: 'Doble envío'),
+    (icon: LucideIcons.gauge, label: 'Caché'),
+    (icon: LucideIcons.rotateCcw, label: 'Reintentos'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return AdaptiveShell(
-      brand: Icons.science_outlined,
+      brand: LucideIcons.flaskConical,
       title: 'lab',
       destinations: _destinations,
       index: _index,

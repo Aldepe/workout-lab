@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
 import 'theme.dart';
 
 /// Copied verbatim into workout-web and workout-lab, like theme.dart (ADR-0023).
 typedef ShellDestination = ({IconData icon, String label});
 
 /// Navigation that follows the screen width (ADR-0023): a side rail on wide
-/// screens and a bottom bar on narrow ones, with the same destinations.
+/// screens and a bottom bar on narrow ones, with the same destinations. Switching
+/// tabs cross-fades with a short rise (ADR-0024).
 class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({
     super.key,
@@ -77,11 +79,15 @@ class AdaptiveShell extends StatelessWidget {
                 NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
             ],
           ),
-          Expanded(child: body),
+          Expanded(child: _animatedBody),
         ],
       ),
     );
   }
+
+  Widget get _animatedBody => RiseSwitcher(
+    child: KeyedSubtree(key: ValueKey(index), child: body),
+  );
 
   Widget _compact(BuildContext context) {
     return Scaffold(
@@ -109,7 +115,7 @@ class AdaptiveShell extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(child: body),
+            Expanded(child: _animatedBody),
           ],
         ),
       ),
